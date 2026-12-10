@@ -296,9 +296,14 @@ class PriceDijkstra:
         return D.dijkstra_tree(w, m) if self.rx == "sender" else D.dijkstra_tree_rx(w, m, m)
 
 
-class LoadAwareDijkstra:
-    """Load-aware battery Dijkstra: the round's tree is built node by node, farthest from the
-    sink first, so each node routes around the load earlier nodes have already put on a relay.
+class BookedLoadDijkstra:
+    """Booked-load Dijkstra (the paper's Algorithm 1; formerly LoadAwareDijkstra).
+
+    The round's tree is built node by node, in the order given by `order` (the paper uses
+    "near": nearest the sink first), and each node's traffic is booked on every relay of its
+    path, so later nodes route around the load earlier nodes have already put on a relay.
+    A node that already received its route as a relay books its own traffic along that fixed
+    path when its turn comes.
 
     Node j's weight while the tree is built: (E0 / E_j) * (1 + kappa * A_j / mean rate), where
     A_j is the traffic (packets per round) already routed through j this round. A node whose
@@ -400,7 +405,11 @@ class _TierTable:
         return self.mid[self.tier]
 
 
-class LESTDijkstra(LoadAwareDijkstra):
+# Old name, kept so earlier scripts and notes still work.
+LoadAwareDijkstra = BookedLoadDijkstra
+
+
+class LESTDijkstra(BookedLoadDijkstra):
     """Load-aware Dijkstra driven by a LEST snapshot instead of exact values: every node knows
     every node's ENERGY tier and LOAD tier (traffic per node), so every node can compute the
     same tree itself, like LEST's zero-message election.

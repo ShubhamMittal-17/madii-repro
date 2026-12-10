@@ -1,6 +1,6 @@
 """Routers for the revision bench. All compute the round's tree at the sink.
 
-Proposed:   BookedLoadDijkstra   - predictive.LoadAwareDijkstra (fixed booking), rates observed
+Proposed:   Booked-load Dijkstra - predictive.BookedLoadDijkstra (Algorithm 1), rates observed
                                    by the sink from the packets it receives: no extra bits
 Ablations:  LEST tiers           - predictive.LESTDijkstra, load reported as 4 tiers (charged)
             load only            - booking without the battery weight
@@ -16,7 +16,7 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra, maximum_flow
 
 import dijkstra_rl as D
-from predictive import ForecastLP, LESTDijkstra, LoadAwareDijkstra
+from predictive import ForecastLP, LESTDijkstra, BookedLoadDijkstra
 
 E_RX_BIT = 50e-9
 
@@ -197,11 +197,11 @@ def build(name, w, history, params=None):
     if name == "Battery-weighted Dijkstra":
         return D.fast_battery_weighted
     if name == "Booked-load Dijkstra":
-        return LoadAwareDijkstra(w, history, kappa=p.get("kappa", TUNED["bld_kappa"]), order="near")
+        return BookedLoadDijkstra(w, history, kappa=p.get("kappa", TUNED["bld_kappa"]), order="near")
     if name == "Booked-load, LEST 4-tier load (ablation)":
         return LESTDijkstra(w, history, kappa=p.get("kappa", TUNED["bld_kappa"]), levels="lest", rule="original", band=0.05, exact_energy=True)
     if name == "Booked-load, load only (ablation)":
-        return LoadAwareDijkstra(w, history, kappa=p.get("kappa", TUNED["bld_kappa"]), order="near", energy=False)
+        return BookedLoadDijkstra(w, history, kappa=p.get("kappa", TUNED["bld_kappa"]), order="near", energy=False)
     if name == "Flow augmentation (Chang-Tassiulas)":
         return FlowAugmentation(w, history, x=p.get("x", TUNED["fa_x"]), H=p.get("H", TUNED["fa_H"]), K=p.get("K", TUNED["fa_K"]))
     if name == "Load-balanced SPT (Shan et al.)":

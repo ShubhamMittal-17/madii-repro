@@ -6,7 +6,7 @@ import json
 from multiprocessing import Pool
 import numpy as np
 import env as E, traffic as TR, dijkstra_rl as D
-from predictive import LESTDijkstra, LoadAwareDijkstra
+from predictive import LESTDijkstra, BookedLoadDijkstra
 
 VAL = range(500, 512)
 CFGS = {"battery Dijkstra (exact energy, no load)": None,
@@ -21,7 +21,7 @@ def job(a):
     name, sc, s, To = a
     w0 = E.WSN(seed=s); h, tr = TR.generate(sc, w0.pos[:w0.n], s + 1000)
     w = E.WSN(seed=s, traffic=tr); c = CFGS[name]
-    pol = D.fast_battery_weighted if c is None else LoadAwareDijkstra(w, h, kappa=1.0, order="near") if c == "exact" else LESTDijkstra(w, h, **c)
+    pol = D.fast_battery_weighted if c is None else BookedLoadDijkstra(w, h, kappa=1.0, order="near") if c == "exact" else LESTDijkstra(w, h, **c)
     while w.round < len(tr) and w.step(pol(w))["n_dead"] < 1:
         pass
     tab = getattr(pol, "L_tab", None)

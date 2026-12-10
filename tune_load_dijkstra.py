@@ -11,7 +11,7 @@ import numpy as np
 import env as E
 import traffic as TR
 import dijkstra_rl as D
-from predictive import LoadAwareDijkstra
+from predictive import BookedLoadDijkstra
 
 VAL = range(500, 512)
 HW = dict(alpha=0.05, beta=0.0, gamma=0.1)
@@ -23,7 +23,7 @@ def job(args):
     w0 = E.WSN(seed=s)
     h, tr = TR.generate(sc, w0.pos[:w0.n], s + 1000)
     w = E.WSN(seed=s, traffic=tr)
-    pol = D.fast_battery_weighted if cfg is None else LoadAwareDijkstra(w, h, **cfg)
+    pol = D.fast_battery_weighted if cfg is None else BookedLoadDijkstra(w, h, **cfg)
     while w.round < len(tr) and w.step(pol(w))["n_dead"] < 1:
         pass
     return json.dumps(cfg), sc, (w.round - 1) / To * 100, getattr(pol, "n_solves", 0) / max(w.round, 1)

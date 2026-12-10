@@ -3,7 +3,7 @@ import numpy as np
 
 import env as E
 import traffic as TR
-from predictive import LESTDijkstra, LoadAwareDijkstra, subtree_sum
+from predictive import LESTDijkstra, BookedLoadDijkstra, subtree_sum
 
 
 def check_tree_and_load(w, pol, base, rate):
@@ -23,7 +23,7 @@ def test_assigned_relay_still_books_own_traffic():
     w.etx_bit[:] = 1.
     w.etx_bit[0, 1] = 1e-6
     w.etx_bit[1, 3] = 1e-6
-    pol = LoadAwareDijkstra(w, np.ones((24,3)), kappa=1., order='near')
+    pol = BookedLoadDijkstra(w, np.ones((24,3)), kappa=1., order='near')
     rate = np.array([1., 7., 2.])
     p = check_tree_and_load(w, pol, np.ones(3), rate)
     assert p[0] == 1 and p[1] == 3
@@ -38,7 +38,7 @@ def test_accounting_across_orders_deaths_and_zero_rates():
             w.E[[2,5]] = 0.
             rate = np.arange(12,dtype=float) % 4
             rate[~w.alive] = 1000.  # Excluded even with nonzero stored rates.
-            pol = LoadAwareDijkstra(w, np.ones((24,12)), kappa=1., order=order)
+            pol = BookedLoadDijkstra(w, np.ones((24,12)), kappa=1., order=order)
             check_tree_and_load(w, pol, np.ones(12), rate)
 
 

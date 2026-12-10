@@ -11,7 +11,7 @@ import env as E
 import intel as I
 import traffic as TR
 import dijkstra_rl as D
-from predictive import LESTDijkstra, LoadAwareDijkstra
+from predictive import LESTDijkstra, BookedLoadDijkstra
 
 OUT = Path('runs/correct_load_booking')
 LEST = 'Load-aware Dijkstra, LEST load table (4 tiers)'
@@ -24,9 +24,9 @@ def build(name, w, h):
     if name == LEST:
         return LESTDijkstra(w,h,kappa=1.,order='near',levels='lest',rule='original',band=.05,exact_energy=True)
     if name == EXACT:
-        return LoadAwareDijkstra(w,h,kappa=1.,order='near')
+        return BookedLoadDijkstra(w,h,kappa=1.,order='near')
     if name == LOAD:
-        return LoadAwareDijkstra(w,h,kappa=1.,order='near',energy=False)
+        return BookedLoadDijkstra(w,h,kappa=1.,order='near',energy=False)
     return D.fast_battery_weighted
 
 

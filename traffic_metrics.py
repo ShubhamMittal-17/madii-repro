@@ -19,7 +19,7 @@ import numpy as np
 import env as E
 import dijkstra_rl as D
 import policies as P
-from predictive import ForecastLP, LESTDijkstra, LoadAwareDijkstra
+from predictive import ForecastLP, LESTDijkstra, BookedLoadDijkstra
 
 BETAS = (0.01, 0.10, 0.50)
 _net = None
@@ -42,7 +42,7 @@ def routers(w, ones):
     hist = ones[:72]
     return {"Battery Dijkstra": lambda: D.fast_battery_weighted,
             "Min-energy Dijkstra": lambda: P.min_energy,
-            "Load-aware Dijkstra (ours, no LP)": lambda: LoadAwareDijkstra(w, hist, kappa=1.0, order="near"),
+            "Load-aware Dijkstra (ours, no LP)": lambda: BookedLoadDijkstra(w, hist, kappa=1.0, order="near"),
             "Load-aware Dijkstra, LEST load table (4 tiers)": lambda: LESTDijkstra(w, hist, levels="lest", rule="original", band=0.05, exact_energy=True),
             "Planner v1 (LP every 4 rounds)": lambda: ForecastLP(w, hist, forecaster="history-mean"),
             "Planner v2 (LP every round, ours)": lambda: ForecastLP(w, hist, forecaster="history-mean", resolve_every=1, mu=1e-3),

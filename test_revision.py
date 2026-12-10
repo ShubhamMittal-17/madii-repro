@@ -5,7 +5,7 @@ import env as E
 import lp_bound
 import lp_oracle
 import traffic as TR
-from predictive import LoadAwareDijkstra
+from predictive import BookedLoadDijkstra
 from revision import routers as RT
 from revision.lossy import LossyDeployment
 from revision.model import Deployment, advert_bits
@@ -49,7 +49,7 @@ def test_routers_return_trees():
 
 def test_booking_counts_every_source():
     w = Deployment(seed=0, traffic=np.ones((5, 100), int))
-    r = LoadAwareDijkstra(w, np.ones((24, 100), int), kappa=1.0, order="near")
+    r = BookedLoadDijkstra(w, np.ones((24, 100), int), kappa=1.0, order="near")
     p = r(w)
     # booked load of a node = rates of all sources whose path crosses it (itself included)
     expect = np.zeros(100)

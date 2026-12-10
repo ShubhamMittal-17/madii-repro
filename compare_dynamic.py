@@ -34,7 +34,7 @@ import env as E
 import dijkstra_rl as D
 import traffic as TR
 from lp_oracle import oracle_T
-from predictive import EBRDA, EBRDAPaper, ForecastLP, LifetimeDijkstra, LESTDijkstra, LoadAwareDijkstra, PredictiveDijkstra, PriceDijkstra, ReactiveLP, StaticLP
+from predictive import EBRDA, EBRDAPaper, ForecastLP, LifetimeDijkstra, LESTDijkstra, BookedLoadDijkstra, PredictiveDijkstra, PriceDijkstra, ReactiveLP, StaticLP
 
 SCEN = {"R": "Forecast right (daily surge)", "N": "Not needed (constant)", "B": "Sudden burst"}
 EXTRA_SCEN = {"D": "Pattern shift (robustness)"}
@@ -77,8 +77,8 @@ def build(name, w, h, tr):
             "Forecast LP, Holt-Winters tuned (ours)": lambda: ForecastLP(w, h, **HW_TUNED),
             "Forecast LP, perfect forecast (diagnostic)": lambda: ForecastLP(w, h, forecaster="perfect", future=tr),
             "Battery Dijkstra, receiver-weighted": lambda: PriceDijkstra(w, h, c=0, rx="receiver", **HW_TUNED),
-            "Load-aware Dijkstra (ours, no LP)": lambda: LoadAwareDijkstra(w, h, kappa=1.0, order="near"),
-            "Load table only (ablation, no battery)": lambda: LoadAwareDijkstra(w, h, kappa=1.0, order="near", energy=False),
+            "Load-aware Dijkstra (ours, no LP)": lambda: BookedLoadDijkstra(w, h, kappa=1.0, order="near"),
+            "Load table only (ablation, no battery)": lambda: BookedLoadDijkstra(w, h, kappa=1.0, order="near", energy=False),
             "Load-aware Dijkstra, LEST load table (4 tiers)": lambda: LESTDijkstra(w, h, levels="lest", rule="original", band=0.05, exact_energy=True),
             "EBR-DA-style (energy + load cost, reconstructed)": lambda: EBRDA(w, h, a=1.0, c=1000.0),
             "EBR-DA (Mahdi et al. 2018, as specified)": lambda: EBRDAPaper(w, h, bridge=False),
